@@ -39,6 +39,7 @@ const AuthCallback: React.FC = () => {
     const run = async () => {
       const code = searchParams.get('code');
       const state = searchParams.get('state');
+      const iss = searchParams.get('iss');
 
       if (!code || !state) {
         setError('Missing authorization code. Please try logging in again.');
@@ -46,7 +47,7 @@ const AuthCallback: React.FC = () => {
       }
 
       try {
-        const data = await exchangeMoocCode(code, state);
+        const data = await exchangeMoocCode(code, state, iss);
         const ok = setAuthToken(data.token, data.displayName, data.id, data.email);
         if (!ok) {
           setError('Login succeeded but session could not be created. Please try again.');

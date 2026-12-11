@@ -103,7 +103,7 @@ loginRouter.get("/mooc/start", async (req, res) => {
 // POST /login/mooc/exchange - Exchange code -> tokens (PKCE + DPoP), mint internal JWT
 loginRouter.post("/mooc/exchange", async (req, res) => {
   try {
-    const { code, state } = req.body as { code?: string; state?: string };
+    const { code, state, iss } = req.body as { code?: string; state?: string; iss?: string };
     if (!code || !state) {
       sendErrorResponse(res, "MISSING_FIELDS");
       return;
@@ -123,6 +123,10 @@ loginRouter.post("/mooc/exchange", async (req, res) => {
     const currentUrl = new URL(config.MOOC_REDIRECT_URI);
     currentUrl.searchParams.set("code", code);
     currentUrl.searchParams.set("state", state);
+    // The provider advertises RFC 9207 support, so openid-client rejects a callback without iss.
+    if (iss) {
+      currentUrl.searchParams.set("iss", iss);
+    }
 
     const tokens = await oidc.authorizationCodeGrant(
       moocConfig,
