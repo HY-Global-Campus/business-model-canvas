@@ -7,8 +7,12 @@ interface LoginResponse {
   email: string;
 }
 
-export const exchangeMoocCode = async (code: string, state: string): Promise<LoginResponse> => {
-  const response = await api.post<LoginResponse>('/login/mooc/exchange', { code, state });
+export const exchangeMoocCode = async (
+  code: string,
+  state: string,
+  iss: string | null,
+): Promise<LoginResponse> => {
+  const response = await api.post<LoginResponse>('/login/mooc/exchange', { code, state, iss });
   return response.data;
 };
 
